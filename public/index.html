@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#07090D" />
+    <meta
+      name="description"
+      content="Singularidade AI — Interface neural conversacional de próxima geração conectada à Gemini API."
+    />
+    <title>Singularidade AI — Interface Neural Gemini</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2307090D'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%2338BDF8' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23818CF8'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body data-state="idle">
+    <!-- Camadas atmosféricas GPU -->
+    <div class="space-backdrop" aria-hidden="true"></div>
+    <div id="cursor-glow" class="cursor-glow" aria-hidden="true"></div>
+
+    <!-- Gaveta retrátil de sessões e telemetria -->
+    <div id="drawer-backdrop" class="drawer-backdrop is-hidden" aria-hidden="true"></div>
+    <aside
+      id="drawer"
+      class="drawer"
+      aria-label="Sessões e telemetria"
+      aria-hidden="true"
+    >
+      <div class="drawer-header">
+        <div class="brand-lockup">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <div class="brand-copy">
+            <span class="brand-name">Singularidade AI</span>
+            <span class="brand-sub">Interface Neural · 2037</span>
+          </div>
+        </div>
+        <button
+          id="drawer-close"
+          type="button"
+          class="icon-btn"
+          aria-label="Fechar gaveta de sessões"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="drawer-action">
+        <button id="new-session-btn" type="button" class="primary-ghost-btn">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          <span>Nova sessão</span>
+        </button>
+      </div>
+
+      <section class="telemetry-panel" aria-label="Telemetria da conexão">
+        <div class="telemetry-head">
+          <span class="telemetry-title">Telemetria</span>
+          <span class="conn-pill">
+            <span id="conn-dot" class="conn-dot" aria-hidden="true"></span>
+            <span id="conn-label">Verificando…</span>
+          </span>
+        </div>
+        <dl class="telemetry-grid">
+          <div class="telemetry-cell">
+            <dt>TTFT</dt>
+            <dd id="metric-ttft">—</dd>
+          </div>
+          <div class="telemetry-cell">
+            <dt>Latência</dt>
+            <dd id="metric-total">—</dd>
+          </div>
+          <div class="telemetry-cell">
+            <dt>Tokens</dt>
+            <dd id="metric-tokens">—</dd>
+          </div>
+          <div class="telemetry-cell">
+            <dt>Memória</dt>
+            <dd id="metric-mode">Stateful</dd>
+          </div>
+        </dl>
+      </section>
+
+      <div class="sessions-section">
+        <div class="sessions-head">
+          <span>Sessões</span>
+          <span id="session-count" class="session-count">0</span>
+        </div>
+        <nav id="session-list" class="session-list" aria-label="Histórico de sessões"></nav>
+      </div>
+
+      <div class="drawer-footer">
+        <button id="open-config-drawer" type="button" class="drawer-config-btn">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"
+            />
+            <path
+              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"
+            />
+          </svg>
+          <span>Configuração de sistema</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Espaço principal -->
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button
+            id="drawer-toggle"
+            type="button"
+            class="icon-btn"
+            aria-label="Abrir gaveta de sessões e telemetria"
+            aria-controls="drawer"
+            aria-expanded="false"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h16M4 12h10M4 17h16" />
+            </svg>
+          </button>
+          <div class="topbar-identity">
+            <h1 id="session-title" class="session-title">Singularidade AI</h1>
+            <span class="status-badge" aria-live="polite">
+              <span id="status-orb" class="status-orb" aria-hidden="true"></span>
+              <span id="status-text">Ocioso</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <span id="stateless-chip" class="mode-chip is-hidden" title="Sem armazenamento no servidor">
+            Efêmero · store: false
+          </span>
+          <button
+            id="open-config-top"
+            type="button"
+            class="icon-btn"
+            aria-label="Abrir configurações de sistema"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Núcleo / Canvas de conversa -->
+      <main id="canvas" class="canvas" tabindex="-1">
+        <section id="empty-state" class="empty-state" aria-label="Início de conversa">
+          <div class="singularity-core" aria-hidden="true">
+            <span class="core-ring core-ring-outer"></span>
+            <span class="core-ring core-ring-inner"></span>
+            <span class="core-axis"></span>
+            <span class="core-nucleus"></span>
+          </div>
+
+          <p class="eyebrow">Gemini Interactions API · Stream SSE</p>
+          <h2 class="hero-title">Precisão óptica para código, raciocínio e criação.</h2>
+          <p class="hero-subtitle">
+            Escolha um ponto de ignição abaixo ou formule uma instrução longa com controle granular de raciocínio.
+          </p>
+
+          <div class="ignition-grid" role="group" aria-label="Prompts de ignição">
+            <button
+              type="button"
+              class="ignition-card"
+              data-prompt="Projete um scheduler assíncrono em Node.js com controle de concorrência, backpressure, retry exponencial com jitter e cancelamento seguro via AbortSignal."
+            >
+              <span class="ignition-index">01 · ENGENHARIA</span>
+              <span class="ignition-heading">Scheduler assíncrono resiliente</span>
+              <span class="ignition-desc">Concorrência, backpressure e AbortSignal em Node.js moderno.</span>
+            </button>
+
+            <button
+              type="button"
+              class="ignition-card"
+              data-prompt="Compare event sourcing, CQRS e CRUD transacional em um sistema financeiro de alta concorrência. Inclua matriz de trade-offs e quando evitar cada arquitetura."
+            >
+              <span class="ignition-index">02 · ARQUITETURA</span>
+              <span class="ignition-heading">Event Sourcing vs CQRS vs CRUD</span>
+              <span class="ignition-desc">Análise cirúrgica de consistência, latência e complexidade operacional.</span>
+            </button>
+
+            <button
+              type="button"
+              class="ignition-card"
+              data-prompt="Explique por que algoritmos pós-quânticos baseados em reticulados (lattices) são resistentes a computadores quânticos, usando uma analogia técnica precisa e sem simplificações enganosas."
+            >
+              <span class="ignition-index">03 · CIÊNCIA</span>
+              <span class="ignition-heading">Criptografia pós-quântica</span>
+              <span class="ignition-desc">Fundamentos de reticulados traduzidos com rigor técnico.</span>
+            </button>
+          </div>
+        </section>
+
+        <div
+          id="messages"
+          class="messages"
+          role="log"
+          aria-live="polite"
+          aria-relevant="additions text"
+          aria-label="Diálogo com a IA"
+        ></div>
+
+        <button
+          id="scroll-bottom-btn"
+          type="button"
+          class="scroll-bottom-btn is-hidden"
+          aria-label="Voltar ao final da conversa"
+        >
+          <span>Voltar ao fluxo</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 5v14M6 13l6 6 6-6" />
+          </svg>
+        </button>
+      </main>
+
+      <!-- Barra de comando flutuante -->
+      <footer class="command-shell">
+        <form id="command-form" class="command-bar" novalidate>
+          <div class="command-meta">
+            <div class="selector-group">
+              <label class="select-field" for="model-select">
+                <span class="field-caption">Modelo</span>
+                <select id="model-select" name="model" aria-label="Selecionar modelo Gemini">
+                  <option value="gemini-4-hydrogen">Gemini 4 Hydrogen</option>
+                </select>
+              </label>
+
+              <label class="select-field" for="thinking-select">
+                <span class="field-caption">Raciocínio</span>
+                <select id="thinking-select" name="thinking" aria-label="Selecionar nível de raciocínio">
+                  <option value="minimal">minimal</option>
+                  <option value="low">low</option>
+                  <option value="medium" selected>medium</option>
+                  <option value="high">high</option>
+                  <option value="xhigh">xhigh</option>
+                </select>
+              </label>
+            </div>
+
+            <span id="char-counter" class="char-counter" aria-live="off">0 / 120.000</span>
+          </div>
+
+          <div class="command-row">
+            <label for="prompt-input" class="sr-only">Mensagem para a Singularidade AI</label>
+            <textarea
+              id="prompt-input"
+              name="prompt"
+              rows="1"
+              maxlength="120000"
+              placeholder="Transmita um comando, trecho de código ou contexto longo…"
+              autocomplete="off"
+              spellcheck="true"
+            ></textarea>
+
+            <button
+              id="send-btn"
+              type="submit"
+              class="action-btn send-btn"
+              aria-label="Enviar mensagem"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m5 12 14-7-4 14-3-5-7-2Z" />
+              </svg>
+            </button>
+
+            <button
+              id="stop-btn"
+              type="button"
+              class="action-btn stop-btn is-hidden"
+              aria-label="Interromper geração"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="6" y="6" width="12" height="12" rx="2" />
+              </svg>
+            </button>
+          </div>
+        </form>
+        <p class="command-hint">
+          <kbd>Enter</kbd> envia · <kbd>Shift</kbd>+<kbd>Enter</kbd> nova linha · <kbd>Esc</kbd> fecha painéis ou interrompe
+        </p>
+      </footer>
+    </div>
+
+    <!-- Painel de configuração de sistema -->
+    <dialog id="config-dialog" class="config-dialog" aria-labelledby="config-title">
+      <form id="config-form" class="config-card" method="dialog">
+        <div class="config-header">
+          <div>
+            <p class="config-eyebrow">Parâmetros do núcleo</p>
+            <h2 id="config-title" class="config-title">Configuração de sistema</h2>
+          </div>
+          <button
+            id="config-close"
+            type="button"
+            class="icon-btn"
+            aria-label="Fechar configuração de sistema"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="config-body">
+          <div class="config-field">
+            <div class="config-label-row">
+              <label for="system-instruction">Instrução de sistema</label>
+              <span id="sys-char-counter" class="char-counter">0 / 8.000</span>
+            </div>
+            <textarea
+              id="system-instruction"
+              rows="5"
+              maxlength="8000"
+              placeholder="Ex.: Responda em português do Brasil com foco em arquitetura limpa, tipagem estrita e exemplos executáveis."
+            ></textarea>
+          </div>
+
+          <label class="toggle-row" for="store-toggle">
+            <span class="toggle-copy">
+              <span class="toggle-title">Modo sem armazenamento no servidor</span>
+              <span class="toggle-desc">
+                Envia <code>store: false</code> na Interactions API e mantém a conversa apenas na memória desta aba.
+              </span>
+            </span>
+            <input id="store-toggle" type="checkbox" class="toggle-input" />
+            <span class="toggle-track" aria-hidden="true">
+              <span class="toggle-thumb"></span>
+            </span>
+          </label>
+
+          <label class="toggle-row" for="thought-toggle">
+            <span class="toggle-copy">
+              <span class="toggle-title">Exibir resumo de raciocínio</span>
+              <span class="toggle-desc">
+                Mostra um bloco recolhível acima da resposta quando o modelo emitir deltas de pensamento.
+              </span>
+            </span>
+            <input id="thought-toggle" type="checkbox" class="toggle-input" checked />
+            <span class="toggle-track" aria-hidden="true">
+              <span class="toggle-thumb"></span>
+            </span>
+          </label>
+
+          <div class="config-danger-zone">
+            <div>
+              <span class="toggle-title">Histórico local</span>
+              <p class="toggle-desc">Apaga todas as sessões armazenadas neste navegador.</p>
+            </div>
+            <button id="clear-history-btn" type="button" class="danger-ghost-btn">
+              Limpar histórico
+            </button>
+          </div>
+        </div>
+
+        <div class="config-footer">
+          <button id="config-cancel" type="button" class="secondary-btn">Cancelar</button>
+          <button type="submit" class="primary-btn">Aplicar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast is-hidden" role="status" aria-live="polite"></div>
+    <div id="sr-status" class="sr-only" aria-live="assertive"></div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
